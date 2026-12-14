@@ -1,116 +1,165 @@
-# ML Lab Final — Six Algorithms
+<div align="center">
 
-A simple full-stack Machine Learning web application built with **FastAPI** (backend)
-and **HTML/JS** (frontend), implementing all six algorithms required by the lab exam:
+# 🧠 ML Lab — Six Algorithms, One App
 
-| # | Algorithm | Type | Dataset / Environment |
-|---|-----------|------|------------------------|
-| 1 | Decision Tree Classifier | Supervised classification | Iris |
-| 2 | Naive Bayes Classifier (GaussianNB) | Supervised classification | Iris |
-| 3 | K-Nearest Neighbors (KNN) | Supervised classification | Iris |
-| 4 | Support Vector Machine (SVM) | Supervised classification | Iris |
-| 5 | K-Means Clustering | Unsupervised clustering | Iris |
-| 6 | Reinforcement Learning (Q-learning) | Tabular RL | 4×4 Grid-World game |
+### A full-stack Machine Learning playground: pick an algorithm, feed it inputs, watch it predict — all in your browser.
 
----
+<br>
 
-## Repository Structure
+![Python](https://img.shields.io/badge/Python-3.14-3776AB?style=for-the-badge&logo=python&logoColor=white)
+![FastAPI](https://img.shields.io/badge/FastAPI-0.165-009688?style=for-the-badge&logo=fastapi&logoColor=white)
+![scikit-learn](https://img.shields.io/badge/scikit--learn-1.9-F7931E?style=for-the-badge&logo=scikit-learn&logoColor=white)
+![HTML/JS](https://img.shields.io/badge/Frontend-HTML%2FJS-E34F26?style=for-the-badge&logo=html5&logoColor=white)
 
-```text
-ML-LAB--MID/
-├── models/              # Generated model files (.joblib) — created by train.py
-│   ├── decision_tree.joblib
-│   ├── naive_bayes.joblib
-│   ├── knn.joblib
-│   ├── svm.joblib
-│   ├── kmeans.joblib
-│   ├── rl_agent.joblib          # Q-table
-│   └── iris_target_names.joblib
-├── index.html           # Frontend: pick an algorithm, enter inputs, see output
-├── main.py              # FastAPI server (CORS + all endpoints)
-├── schemas.py           # Pydantic v2 request schemas
-├── rl_env.py            # The 4×4 Grid-World environment (dependency-free)
-├── train.py            # Trains & saves all six models
-├── requirements.txt     # Python dependencies
-└── README.md
-```
+<br>
+
+[**✨ Features**](#-whats-inside) · [**🚀 Quick Start**](#-quick-start) · [**🎮 The RL Game**](#-the-reinforcement-learning-game) · [**🔌 API**](#-api-reference)
+
+</div>
 
 ---
 
-## Setup & Run
+## 🎯 What's inside
+
+Six classic ML algorithms, each wired end-to-end from a trained model → FastAPI → an interactive web dashboard.
+
+| | Algorithm | Type | What it does |
+|:-:|-----------|------|--------------|
+| 1️⃣ | **Decision Tree** | Classification | Predicts the Iris flower species |
+| 2️⃣ | **Naive Bayes** | Classification | Predicts the species using probabilities |
+| 3️⃣ | **K-Nearest Neighbors** | Classification | Classifies by the 5 most similar flowers |
+| 4️⃣ | **Support Vector Machine** | Classification | Separates species with an optimal boundary |
+| 5️⃣ | **K-Means** | Clustering | Groups flowers into 3 clusters, *no labels* |
+| 6️⃣ | **Reinforcement Learning** | Q-learning | An agent learns to cross a grid-maze game |
+
+---
+
+## 🚀 Quick Start
 
 ```bash
-# 1. Install dependencies
+# 1 · install dependencies
 pip install -r requirements.txt
 
-# 2. Train all models (creates the models/ folder)
+# 2 · train all six models  (creates the models/ folder)
 python train.py
 
-# 3. Start the API (on port 8010)
+# 3 · launch the app
 uvicorn main:app --reload --port 8010
 ```
 
-> If you see `WinError 10013 ... socket ... forbidden`, the port is already in
-> use or reserved by Windows. Just pick another free port, e.g. `--port 8020`.
-> The frontend auto-detects the port when opened via `/app`, so nothing else
-> needs changing.
+Then open 👉 **http://127.0.0.1:8010/app**
 
-Then open the frontend. Either:
+> [!TIP]
+> Port busy? See `WinError 10013`? Just change the number: `--port 8020`.
+> The dashboard auto-detects the port, so nothing else needs editing.
 
-- Visit `http://127.0.0.1:8010/app` (recommended — the API also serves the page), **or**
-- Open `index.html` directly in a browser.
-
-Interactive API docs: `http://127.0.0.1:8010/docs`
-
-> **Note:** `train.py` must be run before the server — the `.joblib` model files
-> are git-ignored and not committed, so they are regenerated locally.
+> [!NOTE]
+> You must run `python train.py` **before** starting the server — the trained
+> `.joblib` files are generated locally and not committed to the repo.
 
 ---
 
-## API Endpoints
+## 🖥️ How it works
 
-| Method | Path | Purpose |
-|--------|------|---------|
-| `GET`  | `/` | Status + list of loaded models |
-| `POST` | `/classify/{algorithm}` | `algorithm` ∈ `decision_tree`, `naive_bayes`, `knn`, `svm` |
+```mermaid
+flowchart LR
+    A["🌐 index.html<br/>Dashboard"] -- "fetch() / JSON" --> B["⚡ FastAPI<br/>main.py"]
+    B -- "load once" --> C["💾 models/*.joblib"]
+    C -. "trained by" .-> D["🧪 train.py"]
+    B --> E["🎮 Grid-World<br/>rl_env.py"]
+```
+
+Pick an algorithm from the dropdown, enter your inputs, and hit **Run** — the
+page calls the matching API endpoint and shows the result instantly. For
+Reinforcement Learning, it draws the maze and highlights the solved path.
+
+---
+
+## 🎮 The Reinforcement Learning game
+
+A **Q-learning** agent learns, by trial and error, to walk a 4×4 grid from the
+**Start** (top-left) to the **Goal** (bottom-right) while dodging the holes.
+
+```
+🟩 ⬜ ⬜ ⬜        🟩 Start (cell 0)
+⬜ 🟥 ⬜ 🟥        🟨 Goal  (cell 15)
+⬜ ⬜ ⬜ 🟥        🟥 Hole  (cells 5, 7, 11, 12)
+🟥 ⬜ ⬜ 🟨
+```
+
+**Rewards** → Goal `+10` · Hole `−10` · each step `−1` (so it prefers short routes).
+After ~5,000 practice games, the learned path is:
+
+```
+0 → 4 → 8 → 9 → 10 → 14 → 15   ✅ goal reached, every hole avoided
+```
+
+---
+
+## 🔌 API Reference
+
+| Method | Endpoint | Purpose |
+|:------:|----------|---------|
+| `GET`  | `/` | Status + loaded models |
+| `POST` | `/classify/{algorithm}` | `decision_tree` · `naive_bayes` · `knn` · `svm` |
 | `POST` | `/cluster` | K-Means cluster assignment |
-| `POST` | `/rl/step` | Best action for a single Grid-World cell |
-| `POST` | `/rl/solve` | Full greedy path from a start cell to the goal |
-| `GET`  | `/rl/grid` | Grid-World layout (used by the frontend) |
-| `GET`  | `/app` | Serves `index.html` |
+| `POST` | `/rl/solve` | Full path from a start cell to the goal |
+| `POST` | `/rl/step` | Best single move for one cell |
+| `GET`  | `/rl/grid` | Grid layout (used by the frontend) |
+| `GET`  | `/app` | Serves the dashboard |
 
-### Example requests
+<details>
+<summary>📬 <b>Example requests (click to expand)</b></summary>
 
 ```bash
-# Classification (Decision Tree / Naive Bayes / KNN / SVM)
-curl -X POST http://127.0.0.1:8000/classify/knn \
+# Classification — swap knn for decision_tree / naive_bayes / svm
+curl -X POST http://127.0.0.1:8010/classify/knn \
   -H "Content-Type: application/json" \
   -d '{"sepal_length":5.1,"sepal_width":3.5,"petal_length":1.4,"petal_width":0.2}'
 
 # Clustering
-curl -X POST http://127.0.0.1:8000/cluster \
+curl -X POST http://127.0.0.1:8010/cluster \
   -H "Content-Type: application/json" \
   -d '{"sepal_length":6.3,"sepal_width":3.3,"petal_length":6.0,"petal_width":2.5}'
 
-# Reinforcement learning — solve the grid from the top-left cell
-curl -X POST http://127.0.0.1:8000/rl/solve \
+# Reinforcement learning — solve the maze from the top-left
+curl -X POST http://127.0.0.1:8010/rl/solve \
   -H "Content-Type: application/json" \
   -d '{"start_state":0}'
 ```
 
+> 💡 Explore every endpoint interactively at **http://127.0.0.1:8010/docs**
+
+</details>
+
 ---
 
-## The Reinforcement Learning game
+## 📁 Project structure
 
-A tabular **Q-learning** agent learns to cross a 4×4 Grid-World from the
-start cell (top-left) to the goal (bottom-right) while avoiding holes:
+<details>
+<summary><b>Click to view the file tree</b></summary>
 
 ```text
-S  .  .  .          Start = cell 0
-.  H  .  H          Goal  = cell 15
-.  .  .  H          Holes = cells 5, 7, 11, 12
-H  .  .  G
+ML-LAB--MID/
+├── 🌐 index.html        # Interactive dashboard (algorithm selector + RL grid)
+├── ⚡ main.py           # FastAPI server — all endpoints
+├── 🧪 train.py          # Trains & saves all six models
+├── 🎮 rl_env.py         # The 4×4 Grid-World game (pure Python)
+├── 📦 schemas.py        # Pydantic request validation
+├── 📋 requirements.txt  # Dependencies
+├── 🙈 .gitignore
+└── 📖 README.md
+     └── models/         # ⚙️ generated by train.py (git-ignored)
 ```
 
-Rewards: reaching the goal `+10`, falling in a hole `-10`, each step `-1`.
-After training, the learned policy reaches the goal, e.g. `0 → 4 → 8 → 9 → 10 → 14 → 15`.
+</details>
+
+---
+
+## 🛠️ Built with
+
+**FastAPI** · **scikit-learn** · **NumPy** · **Pydantic v2** · **Uvicorn** · vanilla **HTML/CSS/JS**
+
+<div align="center">
+<sub>Built for the Machine Learning Lab Final — demonstrating all six required algorithms.</sub>
+</div>
