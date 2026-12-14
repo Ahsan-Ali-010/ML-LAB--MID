@@ -1,6 +1,6 @@
 <div align="center">
 
-# 🧠 ML Lab — Six Algorithms, One App
+# 🧠 ML Lab Final
 
 ### A full-stack Machine Learning playground: pick an algorithm, feed it inputs, watch it predict — all in your browser.
 
@@ -140,7 +140,7 @@ curl -X POST http://127.0.0.1:8010/rl/solve \
 <summary><b>Click to view the file tree</b></summary>
 
 ```text
-ML-LAB--MID/
+ML-LAB-Final/
 ├── 🌐 index.html        # Interactive dashboard (algorithm selector + RL grid)
 ├── ⚡ main.py           # FastAPI server — all endpoints
 ├── 🧪 train.py          # Trains & saves all six models
