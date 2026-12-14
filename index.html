@@ -3,113 +3,214 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>ML LAB MID Dashboard</title>
+    <title>ML Lab Final — Six Algorithms</title>
     <style>
-        body { font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; background-color: #f8f9fa; margin: 0; padding: 20px; }
-        .container { max-width: 900px; margin: 0 auto; background: #ffffff; padding: 30px; border-radius: 12px; box-shadow: 0 4px 15px rgba(0,0,0,0.05); }
-        h1 { color: #1e293b; text-align: center; margin-bottom: 30px; }
-        .section { margin-bottom: 30px; padding: 20px; border: 1px solid #e2e8f0; border-radius: 8px; background: #fafafa; }
-        h2 { color: #0f172a; margin-top: 0; }
-        .grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 15px; margin-bottom: 15px; }
-        label { display: block; font-weight: 600; font-size: 0.85rem; color: #475569; margin-bottom: 5px; }
-        input, textarea { width: 100%; padding: 10px; border: 1px solid #cbd5e1; border-radius: 6px; box-sizing: border-box; }
-        button { background-color: #2563eb; color: white; border: none; padding: 12px 20px; border-radius: 6px; cursor: pointer; font-weight: 600; width: 100%; }
-        button:hover { background-color: #1d4ed8; }
-        .result { margin-top: 15px; padding: 12px; border-radius: 6px; background: #e0f2fe; color: #0369a1; font-weight: 600; text-align: center; }
+        :root { --blue: #2563eb; --blue-dark: #1d4ed8; }
+        * { box-sizing: border-box; }
+        body { font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; background: #f1f5f9; margin: 0; padding: 24px; color: #0f172a; }
+        .container { max-width: 760px; margin: 0 auto; background: #fff; padding: 32px; border-radius: 14px; box-shadow: 0 6px 24px rgba(0,0,0,0.06); }
+        h1 { text-align: center; margin: 0 0 4px; }
+        .subtitle { text-align: center; color: #64748b; margin-bottom: 28px; font-size: 0.9rem; }
+        label { display: block; font-weight: 600; font-size: 0.82rem; color: #475569; margin-bottom: 5px; }
+        select, input, textarea { width: 100%; padding: 10px; border: 1px solid #cbd5e1; border-radius: 8px; font-size: 0.95rem; }
+        .grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 14px; margin: 16px 0; }
+        .field { margin-bottom: 14px; }
+        button { background: var(--blue); color: #fff; border: none; padding: 13px 20px; border-radius: 8px; cursor: pointer; font-weight: 600; width: 100%; font-size: 0.95rem; margin-top: 8px; }
+        button:hover { background: var(--blue-dark); }
+        .result { margin-top: 18px; padding: 14px 16px; border-radius: 8px; background: #e0f2fe; color: #0369a1; font-weight: 600; white-space: pre-wrap; display: none; }
+        .result.error { background: #fee2e2; color: #b91c1c; }
+        .hint { font-size: 0.78rem; color: #94a3b8; margin-top: 2px; }
+        hr { border: none; border-top: 1px solid #e2e8f0; margin: 24px 0; }
+        /* Grid-World visual */
+        .gw { display: grid; grid-template-columns: repeat(4, 54px); gap: 6px; justify-content: center; margin: 16px 0; }
+        .cell { width: 54px; height: 54px; border-radius: 8px; display: flex; align-items: center; justify-content: center; font-size: 0.75rem; font-weight: 700; background: #e2e8f0; color: #64748b; }
+        .cell.start { background: #bbf7d0; color: #166534; }
+        .cell.goal { background: #fde68a; color: #92400e; }
+        .cell.hole { background: #fecaca; color: #991b1b; }
+        .cell.path { outline: 3px solid var(--blue); outline-offset: -3px; }
     </style>
 </head>
 <body>
     <div class="container">
-        <h1>ML Model Interactive Dashboard</h1>
+        <h1>ML Lab Final</h1>
+        <div class="subtitle">Decision Tree · Naive Bayes · KNN · SVM · K-Means · Reinforcement Learning</div>
 
-        <!-- Housing Regression -->
-        <div class="section">
-            <h2>1. California Housing Price Prediction</h2>
-            <div class="grid">
-                <div><label>Median Income</label><input type="number" id="MedInc" value="8.32" step="0.1"></div>
-                <div><label>House Age</label><input type="number" id="HouseAge" value="41"></div>
-                <div><label>Average Rooms</label><input type="number" id="AveRooms" value="6.98" step="0.1"></div>
-                <div><label>Population</label><input type="number" id="Population" value="322"></div>
-            </div>
-            <button onclick="predictHousing()">Predict House Price</button>
-            <div id="housingResult" class="result" style="display:none;"></div>
+        <!-- Algorithm picker -->
+        <div class="field">
+            <label for="algo">Select an algorithm</label>
+            <select id="algo" onchange="switchPanel()">
+                <option value="decision_tree">1. Decision Tree Classifier</option>
+                <option value="naive_bayes">2. Naive Bayes Classifier</option>
+                <option value="knn">3. K-Nearest Neighbors (KNN)</option>
+                <option value="svm">4. Support Vector Machine (SVM)</option>
+                <option value="kmeans">5. K-Means Clustering</option>
+                <option value="rl">6. Reinforcement Learning</option>
+            </select>
         </div>
 
-        <!-- Iris Classification -->
-        <div class="section">
-            <h2>2. Iris Species Classification</h2>
+        <hr>
+
+        <!-- Iris feature panel (shared by classifiers + k-means) -->
+        <div id="irisPanel">
+            <p class="hint" id="irisHint">Enter the four Iris measurements, then run the model.</p>
             <div class="grid">
                 <div><label>Sepal Length (cm)</label><input type="number" id="sepal_length" value="5.1" step="0.1"></div>
                 <div><label>Sepal Width (cm)</label><input type="number" id="sepal_width" value="3.5" step="0.1"></div>
                 <div><label>Petal Length (cm)</label><input type="number" id="petal_length" value="1.4" step="0.1"></div>
                 <div><label>Petal Width (cm)</label><input type="number" id="petal_width" value="0.2" step="0.1"></div>
             </div>
-            <label>Decision Threshold</label>
-            <input type="number" id="threshold" value="0.5" min="0" max="1" step="0.05" style="margin-bottom: 15px;">
-            <button onclick="predictIris()">Classify Species</button>
-            <div id="irisResult" class="result" style="display:none;"></div>
+            <button onclick="runIris()">Run</button>
         </div>
 
-        <!-- Sentiment Analysis -->
-        <div class="section">
-            <h2>3. Review Sentiment Analysis</h2>
-            <textarea id="sentimentText" rows="3" placeholder="Enter review text...">The food was delicious and the service was wonderful!</textarea>
-            <button onclick="predictSentiment()" style="margin-top: 15px;">Analyze Sentiment</button>
-            <div id="sentimentResult" class="result" style="display:none;"></div>
+        <!-- Reinforcement Learning panel -->
+        <div id="rlPanel" style="display:none;">
+            <p class="hint">A Q-learning agent navigates a 4×4 grid from Start (green) to Goal (yellow), avoiding holes (red).</p>
+            <div class="gw" id="gridWorld"></div>
+            <div class="field">
+                <label>Start cell (0–15)</label>
+                <input type="number" id="start_state" value="0" min="0" max="15">
+            </div>
+            <button onclick="runSolve()">Solve (full path)</button>
+            <button onclick="runStep()" style="background:#0ea5e9;">Best action for this cell</button>
         </div>
+
+        <div id="result" class="result"></div>
     </div>
 
     <script>
-        const API = "http://127.0.0.1:8000";
+        // ---------------------------------------------------------------
+        // FRONTEND LOGIC
+        // The page talks to the FastAPI backend using fetch() (HTTP calls).
+        // API = the address where the backend is running.
+        // If this page was opened through the server (http://.../app) we reuse
+        // that same address automatically, so it works on ANY port. If you
+        // instead double-click the file, it falls back to the port below.
+        // ---------------------------------------------------------------
+        const API = location.protocol.startsWith("http")
+            ? location.origin
+            : "http://127.0.0.1:8010";   // <-- change if you run on another port
 
-        async function predictHousing() {
-            const data = {
-                MedInc: parseFloat(document.getElementById('MedInc').value),
-                HouseAge: parseFloat(document.getElementById('HouseAge').value),
-                AveRooms: parseFloat(document.getElementById('AveRooms').value),
-                Population: parseFloat(document.getElementById('Population').value)
-            };
-            const res = await fetch(`${API}/predict/housing`, {
-                method: 'POST',
-                headers: { 'Content-Type': 'application/json' },
-                body: JSON.stringify(data)
-            });
-            const out = await res.json();
-            const div = document.getElementById('housingResult');
-            div.style.display = 'block';
-            div.innerText = `Estimated Price: ${out.formatted_price}`;
+        // Show the right input panel depending on the chosen algorithm:
+        // the 5 Iris-based ones share the measurement form; RL shows the grid.
+        function switchPanel() {
+            const algo = document.getElementById('algo').value;
+            const isRL = algo === 'rl';
+            document.getElementById('irisPanel').style.display = isRL ? 'none' : 'block';
+            document.getElementById('rlPanel').style.display = isRL ? 'block' : 'none';
+            hideResult();
+            if (isRL) loadGrid();
+            else document.getElementById('irisHint').innerText =
+                algo === 'kmeans'
+                    ? 'K-Means assigns the flower to one of 3 unsupervised clusters.'
+                    : 'Enter the four Iris measurements, then run the model.';
         }
 
-        async function predictIris() {
-            const threshold = parseFloat(document.getElementById('threshold').value);
-            const data = {
-                "sepal length (cm)": parseFloat(document.getElementById('sepal_length').value),
-                "sepal width (cm)": parseFloat(document.getElementById('sepal_width').value),
-                "petal length (cm)": parseFloat(document.getElementById('petal_length').value),
-                "petal width (cm)": parseFloat(document.getElementById('petal_width').value)
+        function irisPayload() {
+            return {
+                sepal_length: parseFloat(document.getElementById('sepal_length').value),
+                sepal_width: parseFloat(document.getElementById('sepal_width').value),
+                petal_length: parseFloat(document.getElementById('petal_length').value),
+                petal_width: parseFloat(document.getElementById('petal_width').value)
             };
-            const res = await fetch(`${API}/predict/iris?threshold=${threshold}`, {
-                method: 'POST',
-                headers: { 'Content-Type': 'application/json' },
-                body: JSON.stringify(data)
-            });
-            const out = await res.json();
-            const div = document.getElementById('irisResult');
-            div.style.display = 'block';
-            div.innerText = `Result: ${out.predicted_species} (Probability: ${(out.probability * 100).toFixed(1)}%)`;
         }
 
-        async function predictSentiment() {
-            const text = document.getElementById('sentimentText').value;
-            const res = await fetch(`${API}/predict/sentiment`, {
+        function showResult(text, isError = false) {
+            const div = document.getElementById('result');
+            div.className = 'result' + (isError ? ' error' : '');
+            div.style.display = 'block';
+            div.innerText = text;
+        }
+        function hideResult() { document.getElementById('result').style.display = 'none'; }
+
+        // Helper: send a POST request with JSON and return the JSON reply.
+        async function postJSON(path, body) {
+            const res = await fetch(`${API}${path}`, {
                 method: 'POST',
                 headers: { 'Content-Type': 'application/json' },
-                body: JSON.stringify({ text })
+                body: JSON.stringify(body)
             });
-            const out = await res.json();
-            const div = document.getElementById('sentimentResult');
-            div.style.display = 'block';
-            div.innerText = `Sentiment: ${out.sentiment} (Confidence: ${(out.confidence * 100).toFixed(1)}%)`;
+            if (!res.ok) {
+                const err = await res.json().catch(() => ({}));
+                throw new Error(err.detail || `HTTP ${res.status}`);
+            }
+            return res.json();
+        }
+
+        // Runs when "Run" is clicked for any of the 5 Iris-based algorithms.
+        // K-Means goes to /cluster; the 4 classifiers go to /classify/<name>.
+        async function runIris() {
+            const algo = document.getElementById('algo').value;
+            try {
+                if (algo === 'kmeans') {
+                    const out = await postJSON('/cluster', irisPayload());
+                    showResult(`Assigned cluster: ${out.cluster}  (of ${out.n_clusters} clusters)`);
+                } else {
+                    const out = await postJSON(`/classify/${algo}`, irisPayload());
+                    let text = `Predicted species: ${out.predicted_species}`;
+                    if (out.confidence !== undefined) {
+                        text += `\nConfidence: ${(out.confidence * 100).toFixed(1)}%`;
+                        text += `\n\nProbabilities:`;
+                        for (const [k, v] of Object.entries(out.probabilities))
+                            text += `\n  ${k}: ${(v * 100).toFixed(1)}%`;
+                    }
+                    showResult(text);
+                }
+            } catch (e) { showResult(`Error: ${e.message}`, true); }
+        }
+
+        // ---- Reinforcement Learning (the grid game) ----
+        let GRID = null;
+
+        // Ask the backend for the grid layout, then draw the empty board.
+        async function loadGrid() {
+            try {
+                const res = await fetch(`${API}/rl/grid`);
+                GRID = await res.json();
+                renderGrid([]);
+            } catch (e) { showResult(`Error loading grid: ${e.message}`, true); }
+        }
+
+        // Draw the 4x4 grid; colour the start/goal/holes and outline the path.
+        function renderGrid(path) {
+            if (!GRID) return;
+            const gw = document.getElementById('gridWorld');
+            gw.innerHTML = '';
+            for (let i = 0; i < GRID.grid_size * GRID.grid_size; i++) {
+                const cell = document.createElement('div');
+                cell.className = 'cell';
+                let text = i;
+                if (i === GRID.start) { cell.classList.add('start'); text = 'S ' + i; }
+                else if (i === GRID.goal) { cell.classList.add('goal'); text = 'G ' + i; }
+                else if (GRID.holes.includes(i)) { cell.classList.add('hole'); text = 'H ' + i; }
+                if (path.includes(i)) cell.classList.add('path');
+                cell.innerText = text;
+                gw.appendChild(cell);
+            }
+        }
+
+        // "Solve": ask the agent for the whole path and highlight it on the grid.
+        async function runSolve() {
+            try {
+                const start = parseInt(document.getElementById('start_state').value);
+                const out = await postJSON('/rl/solve', { start_state: start });
+                renderGrid(out.path);
+                showResult(
+                    `Path: ${out.path.join(' -> ')}\n` +
+                    `Actions: ${out.actions.join(', ')}\n` +
+                    `Steps: ${out.steps}\n` +
+                    `Reached goal: ${out.reached_goal ? 'yes' : 'no'}`
+                );
+            } catch (e) { showResult(`Error: ${e.message}`, true); }
+        }
+
+        // "Best action": ask the agent for just the single best move from a cell.
+        async function runStep() {
+            try {
+                const state = parseInt(document.getElementById('start_state').value);
+                const out = await postJSON('/rl/step', { state });
+                if (out.terminal) showResult(`Cell ${state} is terminal (goal or hole) — no action.`);
+                else showResult(`Best action at cell ${state}: ${out.best_action_name} (${out.best_action})`);
+            } catch (e) { showResult(`Error: ${e.message}`, true); }
         }
     </script>
 </body>
